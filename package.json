@@ -9,7 +9,8 @@
     "build:client": "next build src/client && node -e \"const fs=require('fs'); if(fs.existsSync('dist/client')) fs.rmSync('dist/client', {recursive:true, force:true}); fs.mkdirSync('dist', {recursive:true}); fs.cpSync('src/client/out', 'dist/client', {recursive:true});\"",
     "build:server": "nest build",
     "build": "npm run build:client && npm run build:server",
-    "start": "node --env-file=.env dist/server/main.js"
+    "start": "node --env-file=.env dist/server/main.js",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@nestjs/bullmq": "^11.0.4",
