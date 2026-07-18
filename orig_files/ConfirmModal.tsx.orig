@@ -1,0 +1,140 @@
+Created At: 2026-07-15T10:13:32Z
+Completed At: 2026-07-15T10:13:32Z
+File Path: `file:///f:/360%20Star%20Solutions/frontend/src/components/ui/ConfirmModal.tsx`
+Total Lines: 132
+Total Bytes: 4926
+Showing lines 1 to 132
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: "use client";
+2: 
+3: import React, { createContext, useContext, useState, useRef } from "react";
+4: import { motion, AnimatePresence } from "framer-motion";
+5: import { AlertTriangle, X } from "lucide-react";
+6: 
+7: interface ConfirmOptions {
+8:   title: string;
+9:   description: string;
+10:   confirmText?: string;
+11:   cancelText?: string;
+12:   variant?: "danger" | "info" | "success";
+13: }
+14: 
+15: interface ConfirmContextType {
+16:   confirm: (options: ConfirmOptions) => Promise<boolean>;
+17: }
+18: 
+19: const ConfirmContext = createContext<ConfirmContextType | undefined>(undefined);
+20: 
+21: export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+22:   const [modalState, setModalState] = useState<{
+23:     isOpen: boolean;
+24:     options: ConfirmOptions | null;
+25:   }>({
+26:     isOpen: false,
+27:     options: null,
+28:   });
+29: 
+30:   const resolver = useRef<((value: boolean) => void) | null>(null);
+31: 
+32:   const confirm = (options: ConfirmOptions): Promise<boolean> => {
+33:     setModalState({ isOpen: true, options });
+34:     return new Promise<boolean>((resolve) => {
+35:       resolver.current = resolve;
+36:     });
+37:   };
+38: 
+39:   const handleClose = (value: boolean) => {
+40:     setModalState({ isOpen: false, options: null });
+41:     if (resolver.current) {
+42:       resolver.current(value);
+43:       resolver.current = null;
+44:     }
+45:   };
+46: 
+47:   const options = modalState.options;
+48: 
+49:   return (
+50:     <ConfirmContext.Provider value={{ confirm }}>
+51:       {children}
+52:       <AnimatePresence>
+53:         {modalState.isOpen && options && (
+54:           <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
+55:             {/* Backdrop */}
+56:             <motion.div
+57:               initial={{ opacity: 0 }}
+58:               animate={{ opacity: 0.5 }}
+59:               exit={{ opacity: 0 }}
+60:               onClick={() => handleClose(false)}
+61:               className="absolute inset-0 bg-black"
+62:             />
+63:             {/* Modal Box */}
+64:             <motion.div
+65:               initial={{ opacity: 0, scale: 0.95, y: 10 }}
+66:               animate={{ opacity: 1, scale: 1, y: 0 }}
+67:               exit={{ opacity: 0, scale: 0.95, y: 10 }}
+68:               className="relative w-full max-w-md bg-white dark:bg-card border border-border-subtle p-6 rounded-3xl shadow-premium z-10 overflow-hidden"
+69:             >
+70:               <button
+71:                 onClick={() => handleClose(false)}
+72:                 className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-1 hover:bg-muted dark:hover:bg-secondary rounded-lg transition-all"
+73:               >
+74:                 <X className="w-4 h-4" />
+75:               </button>
+76: 
+77:               <div className="flex gap-4 items-start mt-2">
+78:                 <div
+79:                   className={`p-3 rounded-2xl shrink-0 ${
+80:                     options.variant === "danger"
+81:                       ? "bg-red-50 text-red-600 dark:bg-red-950/30 dark:text-red-400"
+82:                       : options.variant === "success"
+83:                       ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400"
+84:                       : "bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400"
+85:                   }`}
+86:                 >
+87:                   <AlertTriangle className="w-6 h-6" />
+88:                 </div>
+89:                 <div className="space-y-2 flex-1">
+90:                   <h3 className="text-lg font-bold text-gray-900 dark:text-white leading-snug">{options.title}</h3>
+91:                   <p className="text-xs text-muted-foreground dark:text-gray-400 leading-relaxed">
+92:                     {options.description}
+93:                   </p>
+94:                 </div>
+95:               </div>
+96: 
+97:               <div className="flex gap-3 justify-end mt-6">
+98:                 <button
+99:                   onClick={() => handleClose(false)}
+100:                   className="px-4 py-2.5 rounded-xl border border-border-subtle hover:bg-muted dark:hover:bg-secondary text-xs font-bold text-gray-650 dark:text-gray-300 transition-all cursor-pointer"
+101:                 >
+102:                   {options.cancelText || "Cancel"}
+103:                 </button>
+104:                 <button
+105:                   onClick={() => handleClose(true)}
+106:                   className={`px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm transition-all cursor-pointer ${
+107:                     options.variant === "danger"
+108:                       ? "bg-red-650 hover:bg-red-700 shadow-red-500/10"
+109:                       : options.variant === "success"
+110:                       ? "bg-emerald-650 hover:bg-emerald-700 shadow-emerald-500/10"
+111:                       : "bg-primary hover:bg-primary/90"
+112:                   }`}
+113:                 >
+114:                   {options.confirmText || "Confirm"}
+115:                 </button>
+116:               </div>
+117:             </motion.div>
+118:           </div>
+119:         )}
+120:       </AnimatePresence>
+121:     </ConfirmContext.Provider>
+122:   );
+123: }
+124: 
+125: export function useConfirm() {
+126:   const context = useContext(ConfirmContext);
+127:   if (!context) {
+128:     throw new Error("useConfirm must be used within a ConfirmProvider");
+129:   }
+130:   return context;
+131: }
+132: 
+The above content shows the entire, complete file contents of the requested file.

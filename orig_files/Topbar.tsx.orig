@@ -1,0 +1,333 @@
+Created At: 2026-07-15T10:13:18Z
+Completed At: 2026-07-15T10:13:19Z
+File Path: `file:///f:/360%20Star%20Solutions/frontend/src/components/layout/Topbar.tsx`
+Total Lines: 325
+Total Bytes: 14727
+Showing lines 1 to 325
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: "use client";
+2: 
+3: import React, { useState, useEffect } from 'react';
+4: import { useAuthStore } from '@/store/useAuthStore';
+5: import { useSidebarStore } from '@/store/useSidebarStore';
+6: import { useConfirm } from '@/components/ui/ConfirmModal';
+7: import { useToast } from '@/components/ui/ToastProvider';
+8: import { useRouter, usePathname } from 'next/navigation';
+9: import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+10: import { api } from '@/lib/api';
+11: import { Bell, Search, LogOut, Menu, X, Check, Trash, Archive, CheckSquare, ChevronRight, Inbox, MailOpen } from 'lucide-react';
+12: import { motion, AnimatePresence } from 'framer-motion';
+13: import { io } from 'socket.io-client';
+14: import Link from 'next/link';
+15: 
+16: export default function Topbar() {
+17:   const user = useAuthStore((state) => state.user);
+18:   const logout = useAuthStore((state) => state.logout);
+19:   const router = useRouter();
+20:   const pathname = usePathname();
+21:   const queryClient = useQueryClient();
+22:   const { confirm } = useConfirm();
+23:   const { toast } = useToast();
+24: 
+25:   const { isCollapsed, toggleMobile } = useSidebarStore();
+26:   const [isOpen, setIsOpen] = useState(false);
+27: 
+28:   // Fetch notifications
+29:   const { data: notifications, isLoading: isNotificationsLoading } = useQuery({
+30:     queryKey: ['notifications'],
+31:     queryFn: async () => {
+32:       const res = await api.get('/users/me/notifications');
+33:       return res.data;
+34:     },
+35:     enabled: !!user,
+36:   });
+37: 
+38:   // WebSocket Connection
+39:   useEffect(() => {
+40:     if (!user) return;
+41:     const token = useAuthStore.getState().token;
+42:     if (!token) return;
+43: 
+44:     const socket = io('http://localhost:3002', {
+45:       auth: { token },
+46:       query: { token },
+47:     });
+48: 
+49:     socket.on('connect', () => {
+50:       console.log('Connected to WebSocket server');
+51:     });
+52: 
+53:     socket.on('message:received', () => {
+54:       queryClient.invalidateQueries({ queryKey: ['messages'] });
+55:       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+56:     });
+57: 
+58:     socket.on('notification:received', () => {
+59:       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+60:     });
+61: 
+62:     return () => {
+63:       socket.disconnect();
+64:     };
+65:   }, [user, queryClient]);
+66: 
+67:   // Mutations
+68:   const readMutation = useMutation({
+69:     mutationFn: async (id: string) => {
+70:       await api.post(`/users/me/notifications/${id}/read`);
+71:     },
+72:     onSuccess: () => {
+73:       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+74:     },
+75:   });
+76: 
+77:   const markAllReadMutation = useMutation({
+78:     mutationFn: async () => {
+79:       await api.post('/users/me/notifications/read-all');
+80:     },
+81:     onSuccess: () => {
+82:       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+83:       toast({ title: "Notifications Read", description: "All notifications have been marked as read.", type: "success" });
+84:     },
+85:   });
+86: 
+87:   const archiveMutation = useMutation({
+88:     mutationFn: async (id: string) => {
+89:       await api.post(`/users/me/notifications/${id}/archive`);
+90:     },
+91:     onSuccess: () => {
+92:       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+93:     },
+94:   });
+95: 
+96:   const deleteMutation = useMutation({
+97:     mutationFn: async (id: string) => {
+98:       await api.delete(`/users/me/notifications/${id}`);
+99:     },
+100:     onSuccess: () => {
+101:       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+102:     },
+103:   });
+104: 
+105:   const handleLogout = async () => {
+106:     const ok = await confirm({
+107:       title: "Sign Out",
+108:       description: "Are you sure you want to end your active workspace session?",
+109:       confirmText: "Sign Out",
+110:       variant: "danger"
+111:     });
+112:     if (!ok) return;
+113: 
+114:     try {
+115:       await api.post('/auth/logout');
+116:     } catch (e) {}
+117:     logout();
+118:     toast({ title: "Signed Out", description: "You have been logged out successfully.", type: "success" });
+119:     router.push('/auth/login');
+120:   };
+121: 
+122:   const activeNotifications = notifications?.filter((n: any) => !n.isDeleted && !n.isArchived) || [];
+123:   const unreadCount = activeNotifications.filter((n: any) => !n.isRead).length || 0;
+124: 
+125:   // Breadcrumbs generator
+126:   const getBreadcrumbs = () => {
+127:     const parts = pathname.split('/').filter(Boolean);
+128:     return parts.map((part, index) => {
+129:       const href = '/' + parts.slice(0, index + 1).join('/');
+130:       const label = part
+131:         .replace(/-/g, ' ')
+132:         .replace(/\b\w/g, (char) => char.toUpperCase());
+133:       return { label, href, isLast: index === parts.length - 1 };
+134:     });
+135:   };
+136: 
+137:   const breadcrumbs = getBreadcrumbs();
+138: 
+139:   return (
+140:     <header className="h-16 bg-white/80 dark:bg-sidebar/80 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-6 sticky top-0 z-20">
+141:       {/* Breadcrumbs / Mobile trigger */}
+142:       <div className="flex items-center gap-3">
+143:         <button 
+144:           onClick={toggleMobile}
+145:           className="p-2 text-muted-foreground hover:bg-muted dark:hover:bg-secondary rounded-xl lg:hidden cursor-pointer"
+146:         >
+147:           <Menu className="w-5 h-5" />
+148:         </button>
+149: 
+150:         {/* Dynamic breadcrumbs list */}
+151:         <nav className="hidden sm:flex items-center gap-1.5 text-xs font-semibold select-none">
+152:           <Link href={pathname.startsWith('/admin') ? '/admin' : '/dashboard'} className="text-muted-foreground hover:text-foreground transition-all">
+153:             {pathname.startsWith('/admin') ? 'Admin' : 'Overview'}
+154:           </Link>
+155:           {breadcrumbs.map((crumb, idx) => (
+156:             // Skip the first level if it matches admin/dashboard
+157:             (crumb.href === '/admin' || crumb.href === '/dashboard') ? null : (
+158:               <React.Fragment key={crumb.href}>
+159:                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/60" />
+160:                 {crumb.isLast ? (
+161:                   <span className="text-foreground font-bold tracking-wide">{crumb.label}</span>
+162:                 ) : (
+163:                   <Link href={crumb.href} className="text-muted-foreground hover:text-foreground transition-all">
+164:                     {crumb.label}
+165:                   </Link>
+166:                 )}
+167:               </React.Fragment>
+168:             )
+169:           ))}
+170:         </nav>
+171:       </div>
+172: 
+173:       {/* Global Actions Panel */}
+174:       <div className="flex items-center gap-4 ml-auto relative">
+175:         {/* Desktop Search Field */}
+176:         <div className="hidden md:flex relative w-48 lg:w-60">
+177:           <Search className="absolute left-3 top-2.5 text-muted-foreground w-4 h-4" />
+178:           <input
+179:             type="text"
+180:             placeholder="Search CRM..."
+181:             className="w-full pl-9 pr-8 py-1.5 bg-muted/50 focus:bg-white dark:focus:bg-card border border-border-subtle rounded-xl text-xs font-medium focus:outline-none focus:ring-1 focus:ring-brand-primary placeholder:text-muted-foreground transition-all"
+182:           />
+183:           <span className="absolute right-2.5 top-2 px-1 py-0.5 rounded border border-border-subtle bg-white dark:bg-card text-[9px] font-mono text-muted-foreground select-none">
+184:             ⌘K
+185:           </span>
+186:         </div>
+187: 
+188:         {/* Navigation Quick Links */}
+189:         <div className="flex items-center gap-1">
+190:           <Link href="/dashboard/messages">
+191:             <span className={`text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-pointer border transition-all ${
+192:               pathname === '/dashboard/messages'
+193:                 ? 'bg-brand-primary/10 border-brand-primary/20 text-brand-primary'
+194:                 : 'bg-muted/40 border-border-subtle hover:bg-muted/80 text-muted-foreground hover:text-foreground'
+195:             }`}>
+196:               Messages
+197:             </span>
+198:           </Link>
+199:           <Link href="/dashboard/founder">
+200:             <span className={`text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-pointer border transition-all ${
+201:               pathname === '/dashboard/founder'
+202:                 ? 'bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400'
+203:                 : 'bg-muted/40 border-border-subtle hover:bg-muted/80 text-muted-foreground hover:text-foreground'
+204:             }`}>
+205:               Letters
+206:             </span>
+207:           </Link>
+208:         </div>
+209: 
+210:         <div className="h-6 w-px bg-border-subtle mx-1 hidden sm:block"></div>
+211: 
+212:         {/* Notification Bell */}
+213:         <div className="relative">
+214:           <button
+215:             onClick={() => setIsOpen(!isOpen)}
+216:             className={`relative p-2 rounded-full transition-colors cursor-pointer ${
+217:               isOpen ? 'bg-muted dark:bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+218:             }`}
+219:           >
+220:             <Bell className="w-4.5 h-4.5" />
+221:             {unreadCount > 0 && (
+222:               <span className="absolute top-1 right-1 bg-red-500 text-white text-[9px] font-bold h-4 w-4 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-sidebar">
+223:                 {unreadCount}
+224:               </span>
+225:             )}
+226:           </button>
+227: 
+228:           {/* Notifications Center Dropdown */}
+229:           <AnimatePresence>
+230:             {isOpen && (
+231:               <motion.div
+232:                 initial={{ opacity: 0, y: 12, scale: 0.96 }}
+233:                 animate={{ opacity: 1, y: 0, scale: 1 }}
+234:                 exit={{ opacity: 0, y: 12, scale: 0.96 }}
+235:                 className="absolute right-0 top-12 w-80 bg-white dark:bg-card border border-border-subtle shadow-premium rounded-3xl overflow-hidden z-50 py-2"
+236:               >
+237:                 <div className="flex justify-between items-center px-4 py-2 border-b border-border-subtle bg-muted/20">
+238:                   <span className="font-extrabold text-gray-900 dark:text-white text-xs">Notifications ({unreadCount})</span>
+239:                   <div className="flex items-center gap-1.5">
+240:                     {unreadCount > 0 && (
+241:                       <button 
+242:                         onClick={() => markAllReadMutation.mutate()} 
+243:                         className="p-1 hover:bg-muted dark:hover:bg-secondary text-brand-primary rounded-lg transition-all" 
+244:                         title="Mark all as read"
+245:                       >
+246:                         <CheckSquare size={13} />
+247:                       </button>
+248:                     )}
+249:                     <button 
+250:                       onClick={() => setIsOpen(false)} 
+251:                       className="p-1 hover:bg-muted dark:hover:bg-secondary text-muted-foreground rounded-lg transition-all"
+252:                     >
+253:                       <X size={13} />
+254:                     </button>
+255:                   </div>
+256:                 </div>
+257:                 
+258:                 <div className="max-h-64 overflow-y-auto divide-y divide-border-subtle custom-scrollbar">
+259:                   {isNotificationsLoading ? (
+260:                     <div className="py-8 space-y-3 px-4">
+261:                       <div className="h-3 bg-muted rounded-full w-2/3 animate-pulse"></div>
+262:                       <div className="h-2 bg-muted rounded-full w-5/6 animate-pulse"></div>
+263:                       <div className="h-2.5 bg-muted rounded-full w-1/2 animate-pulse"></div>
+264:                     </div>
+265:                   ) : activeNotifications.length === 0 ? (
+266:                     <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+267:                       <Inbox className="w-8 h-8 text-muted-foreground/40 mb-2" />
+268:                       <p className="text-[11px] font-bold text-muted-foreground">All caught up!</p>
+269:                       <p className="text-[9px] text-muted-foreground/80 mt-0.5">No unarchived notifications found.</p>
+270:                     </div>
+271:                   ) : (
+272:                     activeNotifications.map((n: any) => (
+273:                       <div
+274:                         key={n.id}
+275:                         className={`p-3.5 hover:bg-muted/30 dark:hover:bg-secondary/20 transition-all flex justify-between gap-3 items-start ${
+276:                           !n.isRead ? 'bg-brand-primary/5 dark:bg-brand-primary/5' : ''
+277:                         }`}
+278:                       >
+279:                         <div 
+280:                           className="space-y-0.5 flex-1 cursor-pointer" 
+281:                           onClick={() => !n.isRead && readMutation.mutate(n.id)}
+282:                         >
+283:                           <p className={`text-[11px] leading-snug ${!n.isRead ? 'font-extrabold text-gray-900 dark:text-white' : 'text-muted-foreground'}`}>{n.title}</p>
+284:                           <p className="text-[10px] text-muted-foreground/90 dark:text-gray-400 leading-normal">{n.message}</p>
+285:                           <p className="text-[8px] text-muted-foreground/60 font-mono mt-1">{new Date(n.createdAt).toLocaleDateString()} at {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+286:                         </div>
+287:                         <div className="flex items-center gap-1 shrink-0 mt-0.5">
+288:                           {!n.isRead && (
+289:                             <button onClick={() => readMutation.mutate(n.id)} className="p-1 hover:bg-brand-primary/10 hover:text-brand-primary rounded text-muted-foreground transition-all" title="Mark read">
+290:                               <Check size={11} />
+291:                             </button>
+292:                           )}
+293:                           <button onClick={() => archiveMutation.mutate(n.id)} className="p-1 hover:bg-muted dark:hover:bg-secondary rounded text-muted-foreground transition-all" title="Archive">
+294:                             <Archive size={11} />
+295:                           </button>
+296:                           <button onClick={() => deleteMutation.mutate(n.id)} className="p-1 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-500 rounded text-muted-foreground transition-all" title="Delete">
+297:                             <Trash size={11} />
+298:                           </button>
+299:                         </div>
+300:                       </div>
+301:                     ))
+302:                   )}
+303:                 </div>
+304:               </motion.div>
+305:             )}
+306:           </AnimatePresence>
+307:         </div>
+308: 
+309:         <div className="h-6 w-px bg-border-subtle mx-1 hidden sm:block"></div>
+310: 
+311:         {/* Profile Avatars / Sign Out */}
+312:         <div className="flex items-center gap-3 select-none">
+313:           <div className="hidden lg:flex flex-col items-end">
+314:             <span className="text-xs font-bold text-gray-900 dark:text-white truncate max-w-[120px]">{user?.email || 'User'}</span>
+315:             <span className="text-[9px] font-extrabold text-muted-foreground uppercase tracking-widest">{user?.role || 'Investor'}</span>
+316:           </div>
+317:           <div className="h-8 w-8 rounded-full bg-brand-primary/10 border border-brand-primary/20 text-brand-primary flex items-center justify-center font-extrabold text-xs select-none">
+318:             {user?.email?.charAt(0).toUpperCase() || 'U'}
+319:           </div>
+320:         </div>
+321:       </div>
+322:     </header>
+323:   );
+324: }
+325: 
+The above content shows the entire, complete file contents of the requested file.

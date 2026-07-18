@@ -1,0 +1,108 @@
+Created At: 2026-07-15T11:11:35Z
+Completed At: 2026-07-15T11:11:35Z
+File Path: `file:///f:/360%20Star%20Solutions/frontend/src/app/globals.css`
+Total Lines: 278
+Total Bytes: 11147
+Showing lines 1 to 100
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: @import "tailwindcss";
+2: @import "tw-animate-css";
+3: @import "shadcn/tailwind.css";
+4: 
+5: @custom-variant dark (&:is(.dark *));
+6: 
+7: /* ─────────────────────────────────────────────
+8:    THEME MAPPING — Tailwind 4 token bridge
+9: ───────────────────────────────────────────── */
+10: @theme inline {
+11:   /* Typography */
+12:   --font-sans:    var(--font-inter);
+13:   --font-mono:    var(--font-geist-mono);
+14:   --font-heading: var(--font-inter);
+15: 
+16:   /* Color Mappings */
+17:   --color-background:          var(--background);
+18:   --color-foreground:          var(--foreground);
+19:   --color-card:                var(--card);
+20:   --color-card-foreground:     var(--card-foreground);
+21:   --color-popover:             var(--popover);
+22:   --color-popover-foreground:  var(--popover-foreground);
+23:   --color-primary:             var(--primary);
+24:   --color-primary-foreground:  var(--primary-foreground);
+25:   --color-secondary:           var(--secondary);
+26:   --color-secondary-foreground: var(--secondary-foreground);
+27:   --color-muted:               var(--muted);
+28:   --color-muted-foreground:    var(--muted-foreground);
+29:   --color-accent:              var(--accent);
+30:   --color-accent-foreground:   var(--accent-foreground);
+31:   --color-destructive:         var(--destructive);
+32:   --color-destructive-foreground: var(--destructive-foreground);
+33:   --color-border:              var(--border);
+34:   --color-input:               var(--input);
+35:   --color-ring:                var(--ring);
+36: 
+37:   /* Sidebar */
+38:   --color-sidebar:                     var(--sidebar);
+39:   --color-sidebar-foreground:          var(--sidebar-foreground);
+40:   --color-sidebar-primary:             var(--sidebar-primary);
+41:   --color-sidebar-primary-foreground:  var(--sidebar-primary-foreground);
+42:   --color-sidebar-accent:              var(--sidebar-accent);
+43:   --color-sidebar-accent-foreground:   var(--sidebar-accent-foreground);
+44:   --color-sidebar-border:              var(--sidebar-border);
+45:   --color-sidebar-ring:                var(--sidebar-ring);
+46: 
+47:   /* Brand Semantic Tokens */
+48:   --color-brand-primary:  var(--brand-primary);
+49:   --color-brand-accent:   var(--brand-accent);
+50:   --color-brand-success:  var(--brand-success);
+51:   --color-brand-warning:  var(--brand-warning);
+52:   --color-brand-danger:   var(--brand-danger);
+53:   --color-brand-info:     var(--brand-info);
+54:   --color-border-subtle:  var(--border-subtle);
+55: 
+56:   /* Chart tokens */
+57:   --color-chart-1: var(--chart-1);
+58:   --color-chart-2: var(--chart-2);
+59:   --color-chart-3: var(--chart-3);
+60:   --color-chart-4: var(--chart-4);
+61:   --color-chart-5: var(--chart-5);
+62: 
+63:   /* Border Radius Scale */
+64:   --radius-xs:  calc(var(--radius) * 0.5);
+65:   --radius-sm:  calc(var(--radius) * 0.75);
+66:   --radius-md:  var(--radius);
+67:   --radius-lg:  calc(var(--radius) * 1.5);
+68:   --radius-xl:  calc(var(--radius) * 2);
+69:   --radius-2xl: calc(var(--radius) * 2.5);
+70:   --radius-3xl: calc(var(--radius) * 3);
+71:   --radius-4xl: calc(var(--radius) * 4);
+72: }
+73: 
+74: /* ─────────────────────────────────────────────
+75:    LIGHT THEME
+76:    Primary:    Deep Indigo Navy   (#1D3D9C ≈)
+77:    Secondary:  Cool Indigo        (#4B6BFB ≈)
+78:    Accent:     Soft Emerald       (#16A37F ≈)
+79:    Background: Cool Off-White     (#F8F9FB)
+80: ───────────────────────────────────────────── */
+81: :root {
+82:   /* Base */
+83:   --background:           oklch(0.977 0.004 252);   /* #F8F9FB — cool off-white */
+84:   --foreground:           oklch(0.150 0.014 255);   /* #111827 — near-black slate */
+85: 
+86:   /* Surface */
+87:   --card:                 oklch(1.000 0.000   0);   /* #FFFFFF */
+88:   --card-foreground:      oklch(0.150 0.014 255);
+89: 
+90:   --popover:              oklch(1.000 0.000   0);
+91:   --popover-foreground:   oklch(0.150 0.014 255);
+92: 
+93:   /* Interactive / Primary CTA */
+94:   --primary:              oklch(0.400 0.110 258);   /* Deep Indigo Navy */
+95:   --primary-foreground:   oklch(1.000 0.000   0);
+96: 
+97:   /* Secondary surface */
+98:   --secondary:            oklch(0.958 0.006 252);   /* #F3F4F6 */
+99:   --secondary-foreground: oklch(0.150 0.014 255);
+100: 
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

@@ -1,0 +1,106 @@
+Created At: 2026-07-15T10:13:37Z
+Completed At: 2026-07-15T10:13:38Z
+File Path: `file:///f:/360%20Star%20Solutions/frontend/src/components/ui/ToastProvider.tsx`
+Total Lines: 98
+Total Bytes: 3438
+Showing lines 1 to 98
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: "use client";
+2: 
+3: import React, { createContext, useContext, useState, useCallback } from "react";
+4: import { motion, AnimatePresence } from "framer-motion";
+5: import { X, CheckCircle2, AlertTriangle, Info, AlertCircle } from "lucide-react";
+6: 
+7: type ToastType = "success" | "error" | "info" | "warning";
+8: 
+9: interface Toast {
+10:   id: string;
+11:   title: string;
+12:   description?: string;
+13:   type: ToastType;
+14: }
+15: 
+16: interface ToastContextType {
+17:   toast: (params: { title: string; description?: string; type?: ToastType; duration?: number }) => void;
+18: }
+19: 
+20: const ToastContext = createContext<ToastContextType | undefined>(undefined);
+21: 
+22: export function ToastProvider({ children }: { children: React.ReactNode }) {
+23:   const [toasts, setToasts] = useState<Toast[]>([]);
+24: 
+25:   const toast = useCallback(({ title, description, type = "info", duration = 4000 }: {
+26:     title: string;
+27:     description?: string;
+28:     type?: ToastType;
+29:     duration?: number;
+30:   }) => {
+31:     const id = Math.random().toString(36).substring(2, 9);
+32:     setToasts((prev) => [...prev, { id, title, description, type }]);
+33: 
+34:     setTimeout(() => {
+35:       setToasts((prev) => prev.filter((t) => t.id !== id));
+36:     }, duration);
+37:   }, []);
+38: 
+39:   const removeToast = useCallback((id: string) => {
+40:     setToasts((prev) => prev.filter((t) => t.id !== id));
+41:   }, []);
+42: 
+43:   const getIcon = (type: ToastType) => {
+44:     switch (type) {
+45:       case "success":
+46:         return <CheckCircle2 className="w-5 h-5 text-emerald-500" />;
+47:       case "error":
+48:         return <AlertCircle className="w-5 h-5 text-red-500" />;
+49:       case "warning":
+50:         return <AlertTriangle className="w-5 h-5 text-amber-500" />;
+51:       default:
+52:         return <Info className="w-5 h-5 text-blue-500" />;
+53:     }
+54:   };
+55: 
+56:   return (
+57:     <ToastContext.Provider value={{ toast }}>
+58:       {children}
+59:       <div className="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+60:         <AnimatePresence>
+61:           {toasts.map((t) => (
+62:             <motion.div
+63:               key={t.id}
+64:               layout
+65:               initial={{ opacity: 0, y: 20, scale: 0.95 }}
+66:               animate={{ opacity: 1, y: 0, scale: 1 }}
+67:               exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
+68:               className="pointer-events-auto w-full bg-white dark:bg-card border border-border-subtle p-4 rounded-2xl shadow-premium flex gap-3 items-start relative overflow-hidden"
+69:             >
+70:               <div className="shrink-0 mt-0.5">{getIcon(t.type)}</div>
+71:               <div className="flex-1 space-y-1">
+72:                 <p className="text-xs font-bold text-gray-900 dark:text-white leading-tight">{t.title}</p>
+73:                 {t.description && (
+74:                   <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-normal">{t.description}</p>
+75:                 )}
+76:               </div>
+77:               <button
+78:                 onClick={() => removeToast(t.id)}
+79:                 className="shrink-0 p-1 hover:bg-muted dark:hover:bg-secondary rounded-lg text-muted-foreground hover:text-foreground transition-all"
+80:               >
+81:                 <X className="w-3.5 h-3.5" />
+82:               </button>
+83:             </motion.div>
+84:           ))}
+85:         </AnimatePresence>
+86:       </div>
+87:     </ToastContext.Provider>
+88:   );
+89: }
+90: 
+91: export function useToast() {
+92:   const context = useContext(ToastContext);
+93:   if (!context) {
+94:     throw new Error("useToast must be used within a ToastProvider");
+95:   }
+96:   return context;
+97: }
+98: 
+The above content shows the entire, complete file contents of the requested file.

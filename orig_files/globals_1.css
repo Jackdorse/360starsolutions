@@ -1,0 +1,196 @@
+Created At: 2026-07-15T10:13:10Z
+Completed At: 2026-07-15T10:13:13Z
+File Path: `file:///f:/360%20Star%20Solutions/frontend/src/app/globals.css`
+Total Lines: 188
+Total Bytes: 5779
+Showing lines 1 to 188
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: @import "tailwindcss";
+2: @import "tw-animate-css";
+3: @import "shadcn/tailwind.css";
+4: 
+5: @custom-variant dark (&:is(.dark *));
+6: 
+7: @theme inline {
+8:   --color-background: var(--background);
+9:   --color-foreground: var(--foreground);
+10:   --font-sans: var(--font-sans);
+11:   --font-mono: var(--font-geist-mono);
+12:   --font-heading: var(--font-sans);
+13:   
+14:   --color-sidebar: var(--sidebar);
+15:   --color-sidebar-foreground: var(--sidebar-foreground);
+16:   --color-sidebar-primary: var(--sidebar-primary);
+17:   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+18:   --color-sidebar-accent: var(--sidebar-accent);
+19:   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+20:   --color-sidebar-border: var(--sidebar-border);
+21:   --color-sidebar-ring: var(--sidebar-ring);
+22: 
+23:   --color-ring: var(--ring);
+24:   --color-input: var(--input);
+25:   --color-border: var(--border);
+26:   --color-destructive: var(--destructive);
+27:   --color-accent-foreground: var(--accent-foreground);
+28:   --color-accent: var(--accent);
+29:   --color-muted-foreground: var(--muted-foreground);
+30:   --color-muted: var(--muted);
+31:   --color-secondary-foreground: var(--secondary-foreground);
+32:   --color-secondary: var(--secondary);
+33:   --color-primary-foreground: var(--primary-foreground);
+34:   --color-primary: var(--primary);
+35:   --color-popover-foreground: var(--popover-foreground);
+36:   --color-popover: var(--popover);
+37:   --color-card-foreground: var(--card-foreground);
+38:   --color-card: var(--card);
+39:   
+40:   --radius-sm: calc(var(--radius) * 0.6);
+41:   --radius-md: calc(var(--radius) * 0.8);
+42:   --radius-lg: var(--radius);
+43:   --radius-xl: calc(var(--radius) * 1.4);
+44:   --radius-2xl: calc(var(--radius) * 1.8);
+45:   --radius-3xl: calc(var(--radius) * 2.2);
+46:   --radius-4xl: calc(var(--radius) * 2.6);
+47: 
+48:   --color-brand-primary: var(--brand-primary);
+49:   --color-brand-accent: var(--brand-accent);
+50:   --color-border-subtle: var(--border-subtle);
+51: }
+52: 
+53: :root {
+54:   --background: oklch(0.985 0.003 240);
+55:   --foreground: oklch(0.18 0.010 240);
+56:   
+57:   --card: oklch(1 0 0);
+58:   --card-foreground: oklch(0.18 0.010 240);
+59:   
+60:   --popover: oklch(1 0 0);
+61:   --popover-foreground: oklch(0.18 0.010 240);
+62:   
+63:   --primary: oklch(0.25 0.015 240);
+64:   --primary-foreground: oklch(0.985 0.003 240);
+65:   
+66:   --secondary: oklch(0.95 0.005 240);
+67:   --secondary-foreground: oklch(0.25 0.015 240);
+68:   
+69:   --muted: oklch(0.95 0.005 240);
+70:   --muted-foreground: oklch(0.48 0.015 240);
+71:   
+72:   --accent: oklch(0.95 0.005 240);
+73:   --accent-foreground: oklch(0.25 0.015 240);
+74:   
+75:   --destructive: oklch(0.55 0.220 25);
+76:   --destructive-foreground: oklch(0.985 0.003 240);
+77: 
+78:   --border: oklch(0.92 0.005 240);
+79:   --input: oklch(0.92 0.005 240);
+80:   --ring: oklch(0.55 0.150 145); /* Emerald focus ring */
+81:   
+82:   --radius: 0.75rem;
+83:   
+84:   --sidebar: oklch(1 0 0);
+85:   --sidebar-foreground: oklch(0.25 0.015 240);
+86:   --sidebar-primary: oklch(0.55 0.150 145);
+87:   --sidebar-primary-foreground: oklch(1 0 0);
+88:   --sidebar-accent: oklch(0.96 0.005 240);
+89:   --sidebar-accent-foreground: oklch(0.2 0.010 240);
+90:   --sidebar-border: oklch(0.94 0.005 240);
+91:   --sidebar-ring: oklch(0.55 0.150 145);
+92: 
+93:   /* Enterprise Custom Colors */
+94:   --brand-primary: oklch(0.58 0.160 145);      /* Deep Emerald Green */
+95:   --brand-accent: oklch(0.52 0.170 260);       /* Royal Blue */
+96:   --border-subtle: oklch(0.94 0.005 240);
+97:   
+98:   --chart-1: oklch(0.58 0.160 145);
+99:   --chart-2: oklch(0.52 0.170 260);
+100:   --chart-3: oklch(0.68 0.160 290);
+101:   --chart-4: oklch(0.62 0.180 35);
+102:   --chart-5: oklch(0.48 0.150 190);
+103: }
+104: 
+105: .dark {
+106:   --background: oklch(0.12 0.008 240);
+107:   --foreground: oklch(0.98 0.003 240);
+108:   
+109:   --card: oklch(0.15 0.012 240);
+110:   --card-foreground: oklch(0.98 0.003 240);
+111:   
+112:   --popover: oklch(0.15 0.012 240);
+113:   --popover-foreground: oklch(0.98 0.003 240);
+114:   
+115:   --primary: oklch(0.98 0.003 240);
+116:   --primary-foreground: oklch(0.12 0.008 240);
+117:   
+118:   --secondary: oklch(0.20 0.015 240);
+119:   --secondary-foreground: oklch(0.98 0.003 240);
+120:   
+121:   --muted: oklch(0.18 0.012 240);
+122:   --muted-foreground: oklch(0.62 0.015 240);
+123:   
+124:   --accent: oklch(0.20 0.015 240);
+125:   --accent-foreground: oklch(0.98 0.003 240);
+126:   
+127:   --destructive: oklch(0.48 0.180 25);
+128:   --destructive-foreground: oklch(0.98 0.003 240);
+129: 
+130:   --border: oklch(0.20 0.015 240);
+131:   --input: oklch(0.20 0.015 240);
+132:   --ring: oklch(0.68 0.140 145);
+133:   
+134:   --sidebar: oklch(0.14 0.010 240);
+135:   --sidebar-foreground: oklch(0.95 0.003 240);
+136:   --sidebar-primary: oklch(0.68 0.140 145);
+137:   --sidebar-primary-foreground: oklch(0.12 0.008 240);
+138:   --sidebar-accent: oklch(0.18 0.015 240);
+139:   --sidebar-accent-foreground: oklch(0.98 0.003 240);
+140:   --sidebar-border: oklch(0.20 0.015 240);
+141:   --sidebar-ring: oklch(0.68 0.140 145);
+142: 
+143:   --brand-primary: oklch(0.68 0.140 145);
+144:   --brand-accent: oklch(0.62 0.150 260);
+145:   --border-subtle: oklch(0.22 0.015 240);
+146:   
+147:   --chart-1: oklch(0.68 0.140 145);
+148:   --chart-2: oklch(0.62 0.150 260);
+149:   --chart-3: oklch(0.72 0.140 290);
+150:   --chart-4: oklch(0.68 0.160 35);
+151:   --chart-5: oklch(0.58 0.130 190);
+152: }
+153: 
+154: @layer base {
+155:   * {
+156:     @apply border-border/80 outline-ring/30 focus-visible:outline-ring/55;
+157:   }
+158:   body {
+159:     @apply bg-background text-foreground transition-colors duration-250 font-sans antialiased selection:bg-brand-primary/20 selection:text-brand-primary;
+160:   }
+161:   html {
+162:     @apply font-sans scroll-smooth;
+163:   }
+164: }
+165: 
+166: /* Custom Premium Utilities */
+167: @layer utilities {
+168:   .custom-scrollbar::-webkit-scrollbar {
+169:     width: 6px;
+170:     height: 6px;
+171:   }
+172:   .custom-scrollbar::-webkit-scrollbar-track {
+173:     background: transparent;
+174:   }
+175:   .custom-scrollbar::-webkit-scrollbar-thumb {
+176:     background: var(--border-subtle);
+177:     border-radius: 9999px;
+178:   }
+179:   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+180:     background: var(--muted-foreground);
+181:   }
+182:   
+183:   .glass-card {
+184:     background: rgba(var(--card), 0.7);
+185:     backdrop-filter: blur(16px);
+186:     border: 1px solid var(--border-subtle);
+187:   }
+188: }
+The above content shows the entire, complete file contents of the requested file.

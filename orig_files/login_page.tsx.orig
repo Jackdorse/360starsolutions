@@ -1,0 +1,135 @@
+Created At: 2026-07-15T10:13:24Z
+Completed At: 2026-07-15T10:13:25Z
+File Path: `file:///f:/360%20Star%20Solutions/frontend/src/app/auth/login/page.tsx`
+Total Lines: 127
+Total Bytes: 5548
+Showing lines 1 to 127
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: "use client";
+2: 
+3: import React, { useState } from 'react';
+4: import { motion } from 'framer-motion';
+5: import { useAuthStore } from '@/store/useAuthStore';
+6: import { useRouter } from 'next/navigation';
+7: import { api } from '@/lib/api';
+8: import { useMutation } from '@tanstack/react-query';
+9: import { useToast } from '@/components/ui/ToastProvider';
+10: import { ShieldCheck, Mail, Lock, ArrowRight } from 'lucide-react';
+11: import Link from 'next/link';
+12: 
+13: export default function LoginPage() {
+14:   const [email, setEmail] = useState('');
+15:   const [password, setPassword] = useState('');
+16:   const login = useAuthStore((state) => state.login);
+17:   const router = useRouter();
+18:   const { toast } = useToast();
+19: 
+20:   const loginMutation = useMutation({
+21:     mutationFn: async () => {
+22:       const { data } = await api.post('/auth/login', { email, password });
+23:       return data;
+24:     },
+25:     onSuccess: (data) => {
+26:       login(data.user, data.access_token);
+27:       toast({ 
+28:         title: "Welcome Back", 
+29:         description: `Successfully authenticated as ${data.user.email}`, 
+30:         type: "success" 
+31:       });
+32:       if (data.user.role === 'ADMIN' || data.user.role === 'SUPER_ADMIN') {
+33:         router.push('/admin');
+34:       } else {
+35:         router.push('/dashboard');
+36:       }
+37:     },
+38:     onError: (error: any) => {
+39:       toast({ 
+40:         title: "Access Denied", 
+41:         description: error.response?.data?.message || 'Login failed. Please verify credentials.', 
+42:         type: "error" 
+43:       });
+44:     }
+45:   });
+46: 
+47:   const handleSubmit = async (e: React.FormEvent) => {
+48:     e.preventDefault();
+49:     if (!email || !password) {
+50:       toast({ title: "Inputs Required", description: "Please enter both email and password.", type: "warning" });
+51:       return;
+52:     }
+53:     loginMutation.mutate();
+54:   };
+55: 
+56:   return (
+57:     <div className="min-h-screen bg-[#070913] flex items-center justify-center p-4 relative overflow-hidden font-sans">
+58:       {/* Background radial gradient glow effects */}
+59:       <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-brand-primary/10 blur-[120px] pointer-events-none" />
+60:       <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-brand-accent/10 blur-[120px] pointer-events-none" />
+61: 
+62:       <motion.div
+63:         initial={{ opacity: 0, y: 15 }}
+64:         animate={{ opacity: 1, y: 0 }}
+65:         transition={{ duration: 0.5, ease: 'easeOut' }}
+66:         className="max-w-md w-full bg-white/[0.02] backdrop-blur-2xl p-8 rounded-3xl shadow-2xl border border-white/10 relative z-10"
+67:       >
+68:         <div className="text-center mb-8">
+69:           <div className="inline-flex p-3 bg-brand-primary/10 rounded-2xl text-brand-primary border border-brand-primary/20 mb-4">
+70:             <ShieldCheck size={32} />
+71:           </div>
+72:           <h1 className="text-3xl font-extrabold text-white tracking-tight font-sans">360 STAR</h1>
+73:           <p className="text-gray-400 mt-2 text-xs font-semibold uppercase tracking-wider">Enterprise Capital Gateway</p>
+74:         </div>
+75: 
+76:         <form onSubmit={handleSubmit} className="space-y-5">
+77:           <div>
+78:             <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Email Address</label>
+79:             <div className="relative">
+80:               <Mail className="absolute left-3.5 top-3.5 text-gray-500 w-4.5 h-4.5" />
+81:               <input
+82:                 type="email"
+83:                 required
+84:                 className="w-full pl-11 pr-4 py-3 bg-white/[0.03] border border-white/10 rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary text-xs text-white placeholder-gray-500 transition-all font-medium"
+85:                 value={email}
+86:                 onChange={(e) => setEmail(e.target.value)}
+87:                 placeholder="you@company.com"
+88:               />
+89:             </div>
+90:           </div>
+91: 
+92:           <div>
+93:             <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Password</label>
+94:             <div className="relative">
+95:               <Lock className="absolute left-3.5 top-3.5 text-gray-500 w-4.5 h-4.5" />
+96:               <input
+97:                 type="password"
+98:                 required
+99:                 className="w-full pl-11 pr-4 py-3 bg-white/[0.03] border border-white/10 rounded-xl focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary text-xs text-white placeholder-gray-500 transition-all font-medium"
+100:                 value={password}
+101:                 onChange={(e) => setPassword(e.target.value)}
+102:                 placeholder="••••••••"
+103:               />
+104:             </div>
+105:           </div>
+106: 
+107:           <button
+108:             type="submit"
+109:             disabled={loginMutation.isPending}
+110:             className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white font-bold py-3.5 rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.15)] hover:shadow-[0_0_25px_rgba(16,185,129,0.3)] disabled:opacity-50 flex items-center justify-center gap-2 mt-4 text-xs tracking-wider uppercase cursor-pointer"
+111:           >
+112:             {loginMutation.isPending ? 'Authenticating...' : 'Access Workspace'}
+113:             {!loginMutation.isPending && <ArrowRight size={14} />}
+114:           </button>
+115:         </form>
+116: 
+117:         <div className="mt-6 text-center text-xs">
+118:           <span className="text-gray-400">Need an account? </span>
+119:           <Link href="/auth/register" className="text-brand-primary font-bold hover:underline">
+120:             Register Here
+121:           </Link>
+122:         </div>
+123:       </motion.div>
+124:     </div>
+125:   );
+126: }
+127: 
+The above content shows the entire, complete file contents of the requested file.
